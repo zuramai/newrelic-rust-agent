@@ -16,6 +16,7 @@ use crate::harvest::Harvest;
 use crate::harvest::metrics::{MetricData, MetricKey};
 use crate::harvest::payload::Event;
 use crate::ids::Priority;
+use crate::system::SystemSampler;
 use crate::transaction::{LogRecord, Transaction, TransactionKind, log_event, unix_ms};
 use crate::{AgentBuilder, Error};
 
@@ -33,6 +34,7 @@ pub(crate) struct AgentInner {
     default_run: Arc<RunConfig>,
     pub(crate) sampler: Mutex<AdaptiveSampler>,
     pub(crate) harvest: Mutex<Harvest>,
+    pub(crate) system: Mutex<SystemSampler>,
     pub(crate) hostname: String,
     pub(crate) slow_period: Duration,
     shutdown: watch::Sender<bool>,
@@ -133,6 +135,7 @@ impl Agent {
                 Instant::now(),
             )),
             harvest: Mutex::new(Harvest::new(SystemTime::now())),
+            system: Mutex::new(SystemSampler::new()),
             hostname: gethostname::gethostname()
                 .into_string()
                 .unwrap_or_else(|_| "unknown".to_owned()),

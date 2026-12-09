@@ -275,6 +275,7 @@ async fn harvest_slow(collector: &Collector, inner: &AgentInner, run: &RunConfig
             MetricData::count(1.0),
             true,
         );
+        lock(&inner.system).record(&mut h);
         h.take_slow(SystemTime::now())
     };
     let metrics_json = slow.metrics.json(&run.run_id, SystemTime::now());
