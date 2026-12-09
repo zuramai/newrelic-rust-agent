@@ -21,6 +21,25 @@ async fn shutdown_sends_web_transaction_metrics() {
 }
 
 #[tokio::test]
+async fn shutdown_sends_system_metrics() {
+    let (server, agent) = fake_collector().await;
+    agent.shutdown(Duration::from_secs(5)).await;
+    let names = metric_names(&server).await;
+    // Memory metrics are recorded on the first sample; CPU metrics need a second one.
+    assert!(has_metric(&names, "Memory/Physical", None));
+    assert!(has_metric(
+        &names,
+        "System/Memory/Physical/Used/Bytes",
+        None
+    ));
+    assert!(has_metric(
+        &names,
+        "System/Memory/Physical/Free/Bytes",
+        None
+    ));
+}
+
+#[tokio::test]
 async fn shutdown_sends_transaction_event_with_dt_intrinsics() {
     let (server, agent) = fake_collector().await;
     agent

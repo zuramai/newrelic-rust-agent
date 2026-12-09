@@ -35,6 +35,10 @@ tower-service = { version = "0.3.3", optional = true }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"], optional = true }
 
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+## Host and process CPU/memory where `/proc` is unavailable; Linux reads `/proc` directly.
+sysinfo = { version = "0.38.4", default-features = false, features = ["system"] }
+
 [features]
 default = ["tracing"]
 ## `tracing_subscriber::Layer` turning spans into transactions/segments and forwarding logs.

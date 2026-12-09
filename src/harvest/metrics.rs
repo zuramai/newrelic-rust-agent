@@ -84,6 +84,20 @@ impl MetricData {
         }
     }
 
+    /// A consumed quantity (CPU seconds, bytes): summed over the harvest, but not
+    /// exclusive time of a scope.
+    pub(crate) fn time(v: f64) -> Self {
+        Self {
+            count: 1.0,
+            total: v,
+            exclusive: 0.0,
+            min: v,
+            max: v,
+            sum_sq: v * v,
+            apdex: false,
+        }
+    }
+
     pub(crate) fn apdex(satisfied: f64, tolerating: f64, failing: f64, threshold: f64) -> Self {
         Self {
             count: satisfied,

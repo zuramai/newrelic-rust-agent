@@ -22,6 +22,7 @@ official Go, Java and Python agents use. Your Rust service shows up under
   interoperable with every other New Relic agent. Service maps work too.
 - **Logs in context**: `tracing` events forwarded to New Relic Logs, linked to trace and span.
 - **Custom events and metrics**.
+- **System metrics**: CPU and memory of the process and the host, sampled every minute.
 
 It plugs into the ecosystem you already use. Existing `#[tracing::instrument]` spans become
 segments, a tower layer creates one transaction per request (axum, tonic, hyper), and a
@@ -266,6 +267,25 @@ severe is sent to New Relic Logs:
 Change the level with `.with_log_forwarding(Some(Level::WARN))`, or disable forwarding with
 `.with_log_forwarding(None)`. Records can also be sent directly with `agent.record_log(..)`
 and `txn.record_log(..)`.
+
+## System and process metrics
+
+Each metric harvest (60 s by default) also samples the host and this process. The names
+match the official agents, so the APM CPU and memory charts populate:
+
+| Metric | Meaning |
+|---|---|
+| `CPU/User Time`, `CPU/System Time` | CPU seconds the process consumed in the period |
+| `CPU/User/Utilization`, `CPU/System/Utilization` | the process share of the total CPU capacity |
+| `Memory/Physical` | process resident set size, in MiB |
+| `System/CPU/Utilization` | host CPU usage fraction |
+| `System/CPU/{User,System,IOWait,Idle}/Utilization` | host CPU split (Linux) |
+| `System/Memory/Physical/Used/Bytes`, `System/Memory/Physical/Free/Bytes` | host memory |
+
+Linux splits user from system CPU via `/proc`, like the Go agent; on other platforms the
+process total is reported as `CPU/User Time`, the Java and .NET convention. CPU metrics
+need a period between two samples, so the first harvest only establishes a baseline and
+utilization appears from the second harvest on.
 
 ## Shutdown and short-lived jobs
 
